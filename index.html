@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f6eee4">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src data:; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23efd6ce'/%3E%3Cpath d='M20 30C16 27 9 22 9 16a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 6-7 11-11 14Z' fill='%23873d4a'/%3E%3C/svg%3E">
+  <title>我们的小树洞</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #412c32; --soft: #765e61; --accent: #873d4a; --accent-dark: #6c2c38;
+      --cream: #f6eee4; --paper: #fffaf4; --pink: #f4dcd6; --brown: #eee3d7;
+      --edge: #e8d9ce; --warning: #782f3d; --shadow: #5b34301a;
+      --body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --display: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { height: 100%; }
+    body {
+      margin: 0; color: var(--ink); background: var(--cream); font: 16px/1.5 var(--body);
+      min-height: 100%; -webkit-text-size-adjust: 100%; overflow-wrap: anywhere;
+    }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .55; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    a { color: var(--accent-dark); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    h1, h2, p { margin: 0; }
+    .shell {
+      margin: auto; min-height: 100vh; min-height: 100dvh; display: grid;
+      justify-items: center; align-items: center;
+    }
+    .entry {
+      width: min(100%, 460px); padding: 29px 23px 26px; position: relative; background: var(--paper);
+    }
+    .entry-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .folio { display: block; color: var(--accent); font-size: .72rem; font-weight: 750; letter-spacing: .21em; }
+    .entry h1 { font: 800 clamp(1.8rem, 8vw, 2.45rem)/1.2 var(--display); margin-top: .42rem; }
+    .stamp {
+      width: 68px; height: 75px; flex: none; display: grid; place-items: center; transform: rotate(8deg);
+      background: radial-gradient(circle at left center, var(--paper) 2.5px, transparent 2.8px) left top / 5px 9px repeat-y,
+        radial-gradient(circle at right center, var(--paper) 2.5px, transparent 2.8px) right top / 5px 9px repeat-y, var(--pink);
+      color: var(--accent); padding: 8px;
+    }
+    .stamp svg { width: 100%; height: 100%; border: 1px solid #a765704d; padding: 6px; }
+    .lead { margin: 14px 0 24px; color: var(--soft); font-size: .92rem; }
+    form { margin: 0; }
+    .fields { display: grid; gap: 13px; }
+    label { display: grid; gap: 5px; font-size: .84rem; font-weight: 700; }
+    input, select, textarea { min-width: 0; width: 100%; font-size: 16px; }
+    input, select {
+      background: #fffdf8; border: 1px solid var(--edge); border-radius: 10px; padding: 10px 11px; min-height: 46px;
+    }
+    .primary, .secondary {
+      min-height: 44px; padding: 8px 15px; border-radius: 11px; border: 1px solid transparent; font-weight: 740;
+    }
+    .primary { color: #fffaf7; background: var(--accent); }
+    .primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .secondary { color: var(--accent-dark); background: var(--paper); border-color: var(--edge); }
+    .onward { margin-top: 4px; }
+    .privacy, .role-hint { color: var(--soft); font-size: .77rem; }
+    .privacy { margin-top: 18px; }
+    .notice {
+      border: 1px solid #efc6c6; background: #fff1ef; color: var(--warning);
+      border-radius: 10px; padding: 8px 11px; font-size: .82rem;
+    }
+    .chat {
+      width: min(100%, 690px); height: 100vh; height: 100dvh; background: var(--paper);
+      display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; overflow: hidden;
+    }
+    .chat-head {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+      align-items: center; padding: max(13px, env(safe-area-inset-top)) 15px 13px; border-bottom: 1px solid var(--edge);
+    }
+    .imprint { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .seal {
+      display: grid; place-items: center; width: 39px; height: 39px; flex: none;
+      border: 1px solid #c28c92; border-radius: 50%; color: var(--accent);
+      background: var(--pink); font: 25px/1 var(--display); box-shadow: inset 0 0 0 3px var(--paper);
+    }
+    .chat h1 { font: 800 clamp(1.13rem, 5.3vw, 1.5rem)/1.25 var(--display); }
+    .timer { margin-top: 4px; color: var(--soft); font-size: .72rem; font-variant-numeric: tabular-nums; }
+    .tools { display: flex; gap: 3px; }
+    .icon {
+      display: grid; place-items: center; width: 42px; height: 44px; padding: 0;
+      background: transparent; border: 0; border-radius: 11px; color: var(--accent-dark);
+    }
+    .icon:hover:not(:disabled) { background: var(--pink); }
+    .icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .banners { display: grid; gap: 6px; padding: 9px 15px; }
+    .banners:has(.notice[hidden] + .notice[hidden] + .notice[hidden]) { padding: 0; }
+    .feed {
+      overflow-y: auto; overscroll-behavior-y: contain; padding: 14px 14px 18px;
+      background-color: #fff8ef;
+      background-image: repeating-linear-gradient(transparent 0 30px, #eaddce73 30px 31px);
+      background-position: 0 8px;
+    }
+    .log { display: grid; gap: 14px; align-content: start; min-height: 100%; }
+    .message { display: flex; gap: 8px; min-width: 0; align-items: end; }
+    .message.mine { flex-direction: row-reverse; }
+    .avatar { display: grid; place-items: center; width: 33px; height: 33px; flex: none; border-radius: 50%; background: #eee3d7; }
+    .mine .avatar { background: var(--pink); }
+    .note { max-width: min(calc(100% - 49px), 480px); min-width: 0; display: grid; justify-items: start; }
+    .mine .note { justify-items: end; }
+    .meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; margin: 0 4px 3px; color: var(--soft); font-size: .72rem; }
+    .name { font-weight: 750; }
+    .bubble {
+      max-width: 100%; padding: 8px 12px; border-radius: 13px 13px 13px 3px; border: 1px solid #e7d9c9;
+      background: var(--brown); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; font-size: .95rem;
+    }
+    .mine .bubble { background: var(--pink); border-color: #e9c8c2; border-radius: 13px 13px 3px 13px; cursor: pointer; }
+    .mine .bubble:hover { border-color: #ba7985; }
+    .empty { align-self: center; justify-self: center; margin: auto; padding: 18px; text-align: center; color: var(--soft); }
+    .log:has(.empty) { align-content: center; }
+    .empty-mark { display: block; color: var(--accent); font-size: 2.5rem; line-height: 1.2; margin-bottom: .5rem; }
+    .empty strong { color: var(--ink); font: 800 1.2rem/1.4 var(--display); }
+    .empty p { margin-top: 5px; font-size: .86rem; }
+    .skeleton { width: 53%; height: 54px; border: 1px solid var(--edge); border-radius: 14px; background: var(--brown); animation: breathe 1.5s ease-in-out infinite alternate; }
+    .skeleton:nth-child(2) { justify-self: end; width: 38%; background: var(--pink); animation-delay: -.45s; }
+    .skeleton:nth-child(3) { width: 44%; animation-delay: -.9s; }
+    @keyframes breathe { from { opacity: .52; } to { opacity: 1; } }
+    .compose {
+      display: grid; gap: 6px; padding: 6px 13px calc(10px + env(safe-area-inset-bottom));
+      background: var(--paper); border-top: 1px solid var(--edge);
+    }
+    .compose-tools { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
+    .emoji { display: flex; flex-wrap: wrap; gap: 1px; }
+    .emoji button { min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 9px; background: transparent; }
+    .emoji button:hover { background: var(--brown); }
+    .compose-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    textarea {
+      display: block; height: 46px; min-height: 46px; max-height: min(135px, 23dvh); resize: none;
+      padding: 10px 11px; background: #fffdfa; border: 1px solid var(--edge); border-radius: 11px; line-height: 24px;
+    }
+    .send { min-height: 46px; white-space: nowrap; }
+    dialog {
+      width: min(calc(100% - 32px), 415px); max-height: calc(100dvh - 32px); padding: 19px;
+      color: var(--ink); border-radius: 16px; border: 1px solid var(--edge); background: var(--paper);
+      box-shadow: 0 14px 65px var(--shadow);
+    }
+    dialog::backdrop { background: #412c3266; }
+    dialog h2 { font: 800 1.42rem/1.3 var(--display); }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .dialog-head .icon { margin: -8px -6px -8px 0; }
+    .dialog-copy { color: var(--soft); font-size: .85rem; margin-bottom: 14px; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; margin-top: 8px; }
+    .logout { margin-right: auto; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
+    @media (min-width: 560px) {
+      .shell {
+        padding: 25px 20px; background-image: radial-gradient(#c4a39552 .7px, transparent .7px);
+        background-size: 15px 15px;
+      }
+      .entry, .chat { border: 1px solid var(--edge); border-radius: 21px; box-shadow: 0 16px 50px var(--shadow); }
+      .entry { padding: 30px; }
+      .chat { height: min(780px, calc(100vh - 50px)); height: min(780px, calc(100dvh - 50px)); }
+      .chat-head { padding: 15px 21px; }
+      .feed { padding: 19px 21px; }
+      .compose { padding: 8px 19px 16px; }
+      .tools { gap: 6px; }
+    }
+    @media (max-width: 359px) {
+      .chat-head { padding-inline: 10px; gap: 4px; }
+      .seal { display: none; }
+      .compose { padding-inline: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="entry" id="entry" aria-labelledby="entry-title">
+      <div class="entry-head">
+        <div>
+          <span class="folio">秘密入口</span>
+          <h1 id="entry-title" data-title>我们的小树洞</h1>
+        </div>
+        <div class="stamp" aria-hidden="true">
+          <svg viewBox="0 0 42 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 34C17 30 7 24 7 17c0-6 8-10 14-3 6-7 14-3 14 3 0 7-10 13-14 17Z"/>
+            <path d="M6 39h9m12 0h9m-15-8v-7m0 1c-3 0-5-2-5-5 3 0 5 2 5 5Zm0-3c0-3 2-5 5-5 0 3-2 5-5 5Z"/>
+          </svg>
+        </div>
+      </div>
+      <p class="lead">把想对彼此说的话，悄悄放在这里。</p>
+      <form id="entry-form" class="fields" autocomplete="off">
+        <label>你的身份<select id="entry-role" required></select></label>
+        <label>树洞钥匙
+          <input id="entry-key" type="password" placeholder="粘贴 GitHub Token" required autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+        </label>
+        <p id="entry-error" class="notice" role="alert" hidden></p>
+        <button type="submit" class="primary onward">打开树洞</button>
+      </form>
+      <p class="privacy">钥匙会保存在这台浏览器里。用完共享设备，记得退出。</p>
+    </section>
+    <section class="chat" id="chat" aria-labelledby="chat-title" hidden>
+      <header class="chat-head">
+        <div class="imprint">
+          <span class="seal" aria-hidden="true">♡</span>
+          <div>
+            <h1 id="chat-title" data-title>我们的小树洞</h1>
+            <p class="timer" id="timer"></p>
+          </div>
+        </div>
+        <div class="tools">
+          <button type="button" class="icon" id="refresh" aria-label="手动刷新" title="手动刷新">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 8m0-5v5h5m-5 5a8 8 0 0 0 13.7 5.7L20 16m0 5v-5h-5"/></svg>
+          </button>
+          <button type="button" class="icon" id="preferences" aria-label="设置" title="设置">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l.6 2.6 2 .9 2.4-1.1 2 3.5-1.8 1.9v2.4l1.8 1.9-2 3.5-2.4-1.1-2 .9L14 21h-4l-.6-2.6-2-.9L5 18.6l-2-3.5 1.8-1.9v-2.4L3 8.9l2-3.5 2.4 1.1 2-.9L10 3Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="banners">
+        <p class="notice" id="storage-warning" role="status" hidden></p>
+        <p class="notice" id="read-error" role="status" hidden></p>
+        <p class="notice" id="write-error" role="alert" hidden></p>
+      </div>
+      <div class="feed" id="feed" tabindex="0" aria-label="留言">
+        <div class="log" id="log" role="log" aria-label="留言记录" aria-live="off"></div>
+      </div>
+      <form class="compose" id="compose">
+        <div class="compose-tools">
+          <div class="emoji" aria-label="快捷表情">
+            <button type="button" aria-label="插入爱心" data-emoji="🫶">🫶</button>
+            <button type="button" aria-label="插入抱抱" data-emoji="🤗">🤗</button>
+            <button type="button" aria-label="插入月亮" data-emoji="🌙">🌙</button>
+            <button type="button" aria-label="插入花朵" data-emoji="🌷">🌷</button>
+          </div>
+          <span class="role-hint" id="role-hint"></span>
+        </div>
+        <div class="compose-row">
+          <label class="sr-only" for="draft">留言正文</label>
+          <textarea id="draft" rows="1" maxlength="60000" placeholder="今天想说点什么？"></textarea>
+          <button class="primary send" id="send" type="submit" title="Ctrl + Enter 发送" disabled>发送</button>
+        </div>
+      </form>
+      <p id="announcement" class="sr-only" role="status"></p>
+    </section>
+  </main>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-head">
+      <h2 id="settings-title">树洞设置</h2>
+      <button class="icon" id="settings-close" type="button" aria-label="关闭设置">✕</button>
+    </div>
+    <p class="dialog-copy">想切换身份时，钥匙留空即可。</p>
+    <form id="settings-form" class="fields" autocomplete="off">
+      <label>你的身份<select id="settings-role" required></select></label>
+      <label>更换钥匙
+        <input id="settings-key" type="password" placeholder="留空以保留当前 Token" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+      </label>
+      <p class="notice" id="settings-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary logout" id="logout">退出并清除钥匙</button>
+        <button type="submit" class="primary">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <h2 id="remove-title">撤回这条留言？</h2>
+    <p class="dialog-copy">撤回后，这条留言会从两边的树洞里删除。</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" class="secondary" value="cancel" autofocus>保留留言</button>
+      <button type="submit" class="primary" value="delete">确认撤回</button>
+    </form>
+  </dialog>
+  <script>
+    const CONFIG = {
+      OWNER: 'vapaa685',                       // 私有留言仓库所属的 GitHub 用户名
+      REPO: 'our-little-treehole-messages',     // 只存留言的私有仓库名
+      ISSUE_NUMBER: 1,                         // 用于存留言的 Issue 编号
+      TITLE: '我们的小树洞',                    // 网页标题
+      START_DATE: '2025-05-20T00:00:00+08:00',  // 在一起的时间，保留时区以便不同设备显示一致
+      ROLES: {                                  // 各自的昵称和头像，可用任意 Emoji
+        bf: { name: '阿明', avatar: '🐻' },
+        gf: { name: '小雨', avatar: '🐰' }
+      }
+      // 请勿在这里填写 Token。钥匙仅由使用者在自己的浏览器加载。
+    };
+
+    (() => {
+      'use strict';
+      const $ = id => document.getElementById(id);
+      const entry = $('entry'), chat = $('chat'), feed = $('feed'), log = $('log');
+      const draft = $('draft'), send = $('send'), refresh = $('refresh'), settings = $('settings');
+      const removeDialog = $('remove-dialog'), storageWarning = $('storage-warning');
+      const storageKey = 'treehole:v1:' + location.pathname.replace(/\/index\.html$/, '/');
+      const roles = CONFIG.ROLES;
+      const isRole = role => Object.prototype.hasOwnProperty.call(roles, role);
+      const hasTokenShape = key => typeof key === 'string' && /^[A-Za-z0-9_.-]+$/.test(key);
+      const ownerRepo = 'https://api.github.com/repos/' + encodeURIComponent(CONFIG.OWNER) + '/' + encodeURIComponent(CONFIG.REPO);
+      const commentsEndpoint = ownerRepo + '/issues/' + encodeURIComponent(CONFIG.ISSUE_NUMBER) + '/comments';
+      const deleteEndpoint = ownerRepo + '/issues/comments/';
+      const requestHeaders = key => ({
+        'Authorization': 'Bearer ' + key,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      });
+      const POLL_MS = 5000;
+      const TIMEOUT_MS = 15000;
+      const startTime = new Date(CONFIG.START_DATE).getTime();
+      const firstDay = new Intl.DateTimeFormat('zh-CN', { month: 'short', day: 'numeric' });
+      let session = null, epoch = 0, pollId, timerId, currentRead = null, busy = '', pendingDelete = null;
+      let messages = [], signature = null, loaded = false, temporarilyBlockedUntil = 0, pauseAfterError = false;
+
+      function notice(id, message) {
+        const node = $(id);
+        if (node.textContent !== message) node.textContent = message;
+        node.hidden = !message;
+      }
+
+      function saveSession(value) {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(value));
+          notice('storage-warning', '');
+        } catch {
+          notice('storage-warning', '浏览器禁止保存钥匙。关闭或刷新此页后，需要重新输入。');
+        }
+      }
+
+      function loadSession() {
+        const fragment = new URLSearchParams(location.hash.slice(1));
+        if (fragment.has('key')) {
+          const key = fragment.get('key').trim(), role = fragment.get('role');
+          try { history.replaceState(null, '', location.pathname); }
+          catch {
+            notice('entry-error', '无法从地址栏移除钥匙。请关闭这一页，重新打开不带钥匙的网址，再手动输入。');
+            return null;
+          }
+          if (hasTokenShape(key) && isRole(role)) {
+            const current = { key, role };
+            saveSession(current);
+            return current;
+          }
+          notice('entry-error', '专属链接里的身份或钥匙不完整，请手动输入。');
+          return null;
+        }
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+          return saved && hasTokenShape(saved.key) && isRole(saved.role) ? saved : null;
+        } catch { return null; }
+      }
+
+      function updateTimer() {
+        if (!Number.isFinite(startTime)) {
+          $('timer').textContent = '在一起的日期有待设置';
+          return;
+        }
+        const seconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+        $('timer').textContent = '我们已经在一起 ' + Math.floor(seconds / 86400) + ' 天 ' +
+          Math.floor(seconds / 3600) % 24 + ' 小时 ' + Math.floor(seconds / 60) % 60 + ' 分 ' + seconds % 60 + ' 秒';
+      }
+
+      function dateLabel(date) {
+        if (!Number.isFinite(date.getTime())) return '时间未知';
+        const now = new Date();
+        if (now - date >= 0 && now - date < 60000) return '刚刚';
+        const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        const hhmm = String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+        if (date.toDateString() === now.toDateString()) return '今天 ' + hhmm;
+        if (date.toDateString() === yesterday.toDateString()) return '昨天 ' + hhmm;
+        return (date.getFullYear() === now.getFullYear() ? firstDay.format(date) :
+          date.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' })) + ' ' + hhmm;
+      }
+
+      function parseMessage(comment) {
+        const raw = typeof comment.body === 'string' ? comment.body : '';
+        const marker = /^\[role:(bf|gf)\]\r?\n/.exec(raw);
+        return {
+          id: comment.id, role: marker ? marker[1] : null,
+          text: marker ? raw.slice(marker[0].length) : raw, at: comment.created_at || ''
+        };
+      }
+
+      // 留言是纯文本。只把通过协议检查的 HTTP(S) 地址变成链接。
+      function appendTextWithLinks(node, value) {
+        const pattern = /https?:\/\/[^\s<>"'，。！？；、：）】》]+/gi;
+        let cursor = 0;
+        for (const match of value.matchAll(pattern)) {
+          const raw = match[0];
+          let target = raw.replace(/[.,;!?]+$/, '');
+          while (target.endsWith(')') && (target.match(/\)/g) || []).length > (target.match(/\(/g) || []).length) {
+            target = target.slice(0, -1);
+          }
+          let url;
+          try { url = new URL(target); } catch { continue; }
+          if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = target;
+          node.append(value.slice(cursor, match.index), link, raw.slice(target.length));
+          cursor = match.index + raw.length;
+        }
+        node.append(value.slice(cursor));
+      }
+
+      function element(tag, className, value) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined) node.textContent = value;
+        return node;
+      }
+
+      function placeholder(symbol, title, text) {
+        const node = element('div', 'empty');
+        const mark = element('span', 'empty-mark', symbol);
+        mark.setAttribute('aria-hidden', 'true');
+        node.append(mark, element('strong', '', title), element('p', '', text));
+        log.replaceChildren(node);
+      }
+
+      function skeleton() {
+        log.setAttribute('aria-busy', 'true');
+        log.replaceChildren(...[0, 1, 2].map(() => {
+          const shape = element('div', 'skeleton');
+          shape.setAttribute('aria-hidden', 'true');
+          return shape;
+        }));
+        $('announcement').textContent = '正在加载留言';
+      }
+
+      function scrollToLatest(smooth) {
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        feed.scrollTo({ top: feed.scrollHeight, behavior: smooth && !reduce ? 'smooth' : 'instant' });
+      }
+
+      function renderMessages(smooth = false) {
+        if (!loaded) return;
+        log.removeAttribute('aria-busy');
+        if (!messages.length) {
+          placeholder('♡', '第一张纸条等你来写', '晚安、想你，或是今天的一件小事。');
+          return;
+        }
+        const fragment = document.createDocumentFragment();
+        for (const message of messages) {
+          const mine = message.role === session.role;
+          const profile = roles[message.role] || { name: '未署名', avatar: '💌' };
+          const row = element('article', mine ? 'message mine' : 'message');
+          row.dataset.id = message.id;
+          const avatar = element('span', 'avatar', profile.avatar);
+          avatar.setAttribute('aria-hidden', 'true');
+          const header = element('header', 'meta');
+          const time = element('time', '', dateLabel(new Date(message.at)));
+          time.dateTime = message.at;
+          if (message.at) time.title = new Date(message.at).toLocaleString('zh-CN');
+          header.append(element('span', 'name', profile.name), time);
+          const bubble = element('div', 'bubble');
+          appendTextWithLinks(bubble, message.text);
+          if (mine) {
+            // 气泡里的链接独立导航。键盘聚焦气泡时，可用 Enter 或空格打开确认框。
+            bubble.tabIndex = 0;
+            bubble.title = '点击撤回这条留言';
+            bubble.setAttribute('aria-description', '按 Enter 或空格撤回这条留言');
+            bubble.addEventListener('click', event => {
+              if (!event.target.closest('a') && !window.getSelection()?.toString()) askToDelete(message);
+            });
+            bubble.addEventListener('keydown', event => {
+              if (event.target === bubble && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                askToDelete(message);
+              }
+            });
+          }
+          const note = element('div', 'note');
+          note.append(header, bubble);
+          row.append(avatar, note);
+          fragment.append(row);
+        }
+        log.replaceChildren(fragment);
+        scrollToLatest(smooth);
+      }
+
+      class HttpError extends Error {
+        constructor(response) {
+          super('HTTP ' + response.status);
+          this.status = response.status;
+          const retry = response.headers.get('retry-after');
+          const exhausted = response.headers.get('x-ratelimit-remaining') === '0';
+          const retrySeconds = Number(retry);
+          const retryDate = retry && !Number.isFinite(retrySeconds) ? Date.parse(retry) : NaN;
+          const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+          this.rate = (this.status === 403 || this.status === 429) && (this.status === 429 || !!retry || exhausted);
+          this.retryAt = this.rate ? Math.max(
+            Date.now() + (retry !== null && Number.isFinite(retrySeconds) ? Math.max(5, retrySeconds) : 60) * 1000,
+            Number.isFinite(retryDate) ? retryDate : 0, exhausted && Number.isFinite(reset) ? reset : 0
+          ) : 0;
+        }
+      }
+
+      function friendly(error, action) {
+        if (error.rate) return 'GitHub 暂时限制了请求。请在 ' +
+          new Date(error.retryAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) + ' 后再试。';
+        switch (error.status) {
+          case 401: return '钥匙已过期或无效。请在设置里更换 Token。';
+          case 403: return '钥匙没有所需权限。请确认它已获准访问留言仓库，且 Issues 权限为读写。';
+          case 404: return action === '撤回' ? '找不到这条留言，可能已被撤回。刷新后再确认。' :
+            '找不到留言仓库或 Issue。请检查 CONFIG 中的仓库名、Issue 编号，以及 Token 的仓库授权。';
+          case 410: return '留言仓库没有启用 Issues。请开启 Issues 后重试。';
+          case 422: return 'GitHub 拒绝了这次' + action + '。请确认 Issue 可留言，稍后再试。';
+        }
+        if (!navigator.onLine) return '网络已断开。重新联网后会尝试更新留言。';
+        if (error.name === 'TimeoutError') return action + '超时，请检查网络后重试。';
+        if (error.status) return 'GitHub 暂时无法处理' + action + '（HTTP ' + error.status + '），请稍后再试。';
+        return '无法连接 GitHub 或读取响应，请检查网络后重试。';
+      }
+
+      async function request(url, options, readBody) {
+        const timeout = AbortSignal.timeout(TIMEOUT_MS);
+        const signal = options.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
+        const response = await fetch(url, { cache: 'no-store', redirect: 'error', credentials: 'omit', ...options, signal });
+        if (!response.ok) throw new HttpError(response);
+        return { response, data: readBody ? await response.json() : null };
+      }
+
+      async function readAll(key, signal) {
+        let url = new URL(commentsEndpoint + '?per_page=100');
+        const knownPath = url.pathname;
+        const seen = new Set(), byId = new Map();
+        while (url) {
+          if (seen.has(url.href)) throw new Error('Repeated GitHub pagination URL');
+          seen.add(url.href);
+          const { response, data } = await request(url, { headers: requestHeaders(key), signal }, true);
+          if (!Array.isArray(data)) throw new Error('Unexpected GitHub comments response');
+          for (const comment of data) {
+            if (Number.isSafeInteger(comment?.id)) byId.set(comment.id, parseMessage(comment));
+          }
+          const next = /<([^>]+)>\s*;\s*rel="next"/i.exec(response.headers.get('link') || '');
+          if (!next) break;
+          url = new URL(next[1], url);
+          // GitHub 可能用数字仓库 ID 返回分页链接。只读 GitHub API 的同一 Issue 评论端点。
+          const numberedPath = new RegExp('^/repositories/[0-9]+/issues/' + Number(CONFIG.ISSUE_NUMBER) + '/comments$');
+          if (url.origin !== 'https://api.github.com' || (url.pathname !== knownPath && !numberedPath.test(url.pathname))) {
+            throw new Error('Unexpected GitHub pagination URL');
+          }
+        }
+        return [...byId.values()].sort((a, b) => a.at.localeCompare(b.at) || a.id - b.id);
+      }
+
+      function stopRead() {
+        clearTimeout(pollId);
+        if (currentRead) {
+          currentRead.abort();
+          currentRead = null;
+        }
+        refresh.disabled = !!busy;
+      }
+
+      function planRead() {
+        clearTimeout(pollId);
+        if (!session || document.hidden || busy || pauseAfterError || !navigator.onLine) return;
+        const wait = Math.max(POLL_MS, temporarilyBlockedUntil - Date.now());
+        pollId = setTimeout(() => void pull(), Math.min(wait, 2147483647));
+      }
+
+      async function pull(force = false) {
+        if (!session || document.hidden || busy || currentRead) return;
+        if (force) pauseAfterError = false;
+        if (Date.now() < temporarilyBlockedUntil || pauseAfterError) { planRead(); return; }
+        clearTimeout(pollId);
+        if (!navigator.onLine) {
+          notice('read-error', '网络已断开。重新联网后会尝试更新留言。');
+          if (!loaded) showReadFailure();
+          return;
+        }
+        const controller = new AbortController();
+        const revision = epoch;
+        currentRead = controller;
+        refresh.disabled = true;
+        try {
+          const next = await readAll(session.key, controller.signal);
+          if (epoch !== revision || currentRead !== controller) return;
+          const nextSignature = JSON.stringify(next);
+          notice('read-error', '');
+          if (signature !== nextSignature) {
+            const wasLoaded = loaded;
+            const lastId = messages.at(-1)?.id;
+            signature = nextSignature;
+            messages = next;
+            loaded = true;
+            renderMessages(wasLoaded);
+            $('announcement').textContent = !wasLoaded ? '留言已加载' : (lastId !== next.at(-1)?.id ? '留言已更新' : '');
+          }
+        } catch (error) {
+          if (epoch !== revision || currentRead !== controller || controller.signal.aborted) return;
+          if (error.rate) temporarilyBlockedUntil = error.retryAt;
+          if (!error.rate && [401, 403, 404, 410].includes(error.status)) pauseAfterError = true;
+          notice('read-error', friendly(error, '读取'));
+          if (!loaded) showReadFailure();
+        } finally {
+          if (currentRead === controller) {
+            currentRead = null;
+            refresh.disabled = !!busy;
+            planRead();
+          }
+        }
+      }
+
+      function showReadFailure() {
+        log.removeAttribute('aria-busy');
+        if (!log.querySelector('.empty')) placeholder('♡', '暂时打不开留言', '按上方提示处理后，点右上角再试一次。');
+      }
+
+      function updateComposer() {
+        draft.style.height = 'auto';
+        draft.style.height = (draft.scrollHeight + 2) + 'px';
+        send.disabled = !!busy || !session || !draft.value.trim();
+        send.textContent = busy === '发送' ? '发送中…' : '发送';
+        refresh.disabled = !!busy || !!currentRead;
+      }
+
+      function activate(value) {
+        const newKey = session?.key !== value.key;
+        session = value;
+        $('entry-key').value = '';
+        entry.hidden = true;
+        chat.hidden = false;
+        $('role-hint').textContent = roles[value.role].avatar + ' ' + roles[value.role].name;
+        if (newKey) {
+          epoch++;
+          stopRead();
+          messages = [];
+          signature = null;
+          loaded = false;
+          temporarilyBlockedUntil = 0;
+          notice('read-error', '');
+          notice('write-error', '');
+          skeleton();
+        } else if (loaded) renderMessages();
+        updateTimer();
+        clearInterval(timerId);
+        timerId = setInterval(updateTimer, 1000);
+        updateComposer();
+        void pull(true);
+      }
+
+      async function mutate(action, url, method, body) {
+        if (!session || busy) return false;
+        if (Date.now() < temporarilyBlockedUntil) {
+          notice('write-error', 'GitHub 暂时限制了请求，请稍后再试。');
+          return false;
+        }
+        const revision = epoch;
+        const headers = requestHeaders(session.key);
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        busy = action;
+        stopRead();
+        updateComposer();
+        notice('write-error', '');
+        try {
+          await request(url, { method, headers, body }, false);
+          return epoch === revision;
+        } catch (error) {
+          if (epoch !== revision) return false;
+          if (error.rate) temporarilyBlockedUntil = error.retryAt;
+          const ambiguous = action === '发送' && navigator.onLine && (!error.status || error.status >= 500);
+          notice('write-error', friendly(error, action) + (ambiguous ? ' 重发前请先刷新确认，避免重复留言。' : ''));
+          return false;
+        } finally {
+          if (epoch === revision) {
+            busy = '';
+            updateComposer();
+            void pull(true);
+          }
+        }
+      }
+
+      function askToDelete(message) {
+        if (busy || !session || message.role !== session.role) return;
+        pendingDelete = message.id;
+        removeDialog.returnValue = 'cancel';
+        removeDialog.showModal();
+      }
+
+      for (const node of document.querySelectorAll('[data-title]')) node.textContent = CONFIG.TITLE;
+      document.title = CONFIG.TITLE;
+      for (const select of [$('entry-role'), $('settings-role')]) {
+        for (const [role, profile] of Object.entries(roles)) {
+          select.add(new Option(profile.avatar + ' ' + profile.name, role));
+        }
+      }
+
+      $('entry-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const role = $('entry-role').value, key = $('entry-key').value.trim();
+        if (!hasTokenShape(key) || !isRole(role)) {
+          notice('entry-error', '请粘贴完整的 Token，并选择身份。');
+          return;
+        }
+        notice('entry-error', '');
+        const value = { key, role };
+        saveSession(value);
+        activate(value);
+      });
+
+      refresh.addEventListener('click', () => void pull(true));
+      $('preferences').addEventListener('click', () => {
+        $('settings-role').value = session.role;
+        $('settings-key').value = '';
+        notice('settings-error', '');
+        settings.showModal();
+      });
+      $('settings-close').addEventListener('click', () => settings.close());
+      settings.addEventListener('close', () => { $('settings-key').value = ''; });
+      $('settings-form').addEventListener('submit', event => {
+        event.preventDefault();
+        if (busy) { notice('settings-error', '请等这次操作完成，再保存设置。'); return; }
+        const role = $('settings-role').value, key = $('settings-key').value.trim() || session.key;
+        if (!isRole(role) || !hasTokenShape(key)) {
+          notice('settings-error', '请检查身份和 Token 格式。');
+          return;
+        }
+        const value = { key, role };
+        saveSession(value);
+        settings.close();
+        activate(value);
+      });
+      $('logout').addEventListener('click', () => {
+        if (busy) { notice('settings-error', '请等这次操作完成，再退出。'); return; }
+        try { localStorage.removeItem(storageKey); }
+        catch { notice('entry-error', '浏览器阻止了清除操作。请在浏览器的站点设置中清除此网站的数据。'); }
+        session = null;
+        epoch++;
+        stopRead();
+        clearInterval(timerId);
+        settings.close();
+        log.replaceChildren();
+        log.removeAttribute('aria-busy');
+        messages = [];
+        draft.value = '';
+        chat.hidden = true;
+        entry.hidden = false;
+        $('entry-key').focus();
+      });
+
+      $('compose').addEventListener('submit', async event => {
+        event.preventDefault();
+        const original = draft.value, text = original.trim();
+        if (!text || !session || busy) return;
+        const body = JSON.stringify({ body: '[role:' + session.role + ']\n' + text });
+        const ok = await mutate('发送', commentsEndpoint, 'POST', body);
+        if (ok && draft.value === original) {
+          draft.value = '';
+          updateComposer();
+        }
+      });
+      draft.addEventListener('input', updateComposer);
+      draft.addEventListener('keydown', event => {
+        if (event.ctrlKey && event.key === 'Enter' && !event.isComposing) {
+          event.preventDefault();
+          if (!send.disabled) $('compose').requestSubmit();
+        }
+      });
+      document.querySelectorAll('[data-emoji]').forEach(button => button.addEventListener('click', () => {
+        const emoji = button.dataset.emoji, start = draft.selectionStart, end = draft.selectionEnd;
+        if (draft.value.length - (end - start) + emoji.length > draft.maxLength) return;
+        draft.setRangeText(emoji, start, end, 'end');
+        draft.focus();
+        updateComposer();
+      }));
+      removeDialog.addEventListener('close', () => {
+        const id = pendingDelete;
+        pendingDelete = null;
+        if (removeDialog.returnValue === 'delete' && messages.some(item => item.id === id && item.role === session?.role)) {
+          void mutate('撤回', deleteEndpoint + encodeURIComponent(id), 'DELETE');
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopRead();
+        else { updateTimer(); void pull(true); }
+      });
+      window.addEventListener('offline', () => {
+        if (!session) return;
+        stopRead();
+        notice('read-error', '网络已断开。重新联网后会尝试更新留言。');
+        if (!loaded) showReadFailure();
+      });
+      window.addEventListener('online', () => void pull(true));
+
+      const initial = loadSession();
+      if (initial) activate(initial);
+    })();
+  </script>
+</body>
+</html>
