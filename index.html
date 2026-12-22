@@ -85,6 +85,7 @@
     }
     .chat h1 { font: 800 clamp(1.13rem, 5.3vw, 1.5rem)/1.25 var(--display); }
     .timer { margin-top: 4px; color: var(--soft); font-size: .72rem; font-variant-numeric: tabular-nums; }
+    .timer span { display: inline-block; white-space: nowrap; }
     .tools { display: flex; gap: 3px; }
     .icon {
       display: grid; place-items: center; width: 42px; height: 44px; padding: 0;
@@ -207,7 +208,7 @@
           <span class="seal" aria-hidden="true">♡</span>
           <div>
             <h1 id="chat-title" data-title>我们的小树洞</h1>
-            <p class="timer" id="timer"></p>
+            <p class="timer"><span id="timer-label">我们已经在一起</span> <span id="timer"></span></p>
           </div>
         </div>
         <div class="tools">
@@ -326,23 +327,33 @@
         }
       }
 
-      function loadSession() {
+      function sharedSession() {
         const fragment = new URLSearchParams(location.hash.slice(1));
-        if (fragment.has('key')) {
-          const key = fragment.get('key').trim(), role = fragment.get('role');
-          try { history.replaceState(null, '', location.pathname); }
-          catch {
-            notice('entry-error', '无法从地址栏移除钥匙。请关闭这一页，重新打开不带钥匙的网址，再手动输入。');
-            return null;
-          }
-          if (hasTokenShape(key) && isRole(role)) {
-            const current = { key, role };
-            saveSession(current);
-            return current;
-          }
-          notice('entry-error', '专属链接里的身份或钥匙不完整，请手动输入。');
+        if (!fragment.has('key')) return undefined;
+        const errorId = session ? 'write-error' : 'entry-error';
+        const key = fragment.get('key').trim(), role = fragment.get('role');
+        try { history.replaceState(null, '', location.pathname); }
+        catch {
+          notice(errorId, '无法从地址栏移除钥匙。请关闭这一页，重新打开不带钥匙的网址，再手动输入。');
           return null;
         }
+        if (!hasTokenShape(key) || !isRole(role)) {
+          notice(errorId, '专属链接里的身份或钥匙不完整，请手动输入。');
+          return null;
+        }
+        if (busy) {
+          notice(errorId, '请等当前操作完成，再打开专属链接。');
+          return null;
+        }
+        const value = { key, role };
+        notice(errorId, '');
+        saveSession(value);
+        return value;
+      }
+
+      function loadSession() {
+        const shared = sharedSession();
+        if (shared !== undefined) return shared;
         try {
           const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
           return saved && hasTokenShape(saved.key) && isRole(saved.role) ? saved : null;
@@ -351,11 +362,12 @@
 
       function updateTimer() {
         if (!Number.isFinite(startTime)) {
+          $('timer-label').hidden = true;
           $('timer').textContent = '在一起的日期有待设置';
           return;
         }
         const seconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
-        $('timer').textContent = '我们已经在一起 ' + Math.floor(seconds / 86400) + ' 天 ' +
+        $('timer').textContent = Math.floor(seconds / 86400) + ' 天 ' +
           Math.floor(seconds / 3600) % 24 + ' 小时 ' + Math.floor(seconds / 60) % 60 + ' 分 ' + seconds % 60 + ' 秒';
       }
 
@@ -785,6 +797,10 @@
         if (!loaded) showReadFailure();
       });
       window.addEventListener('online', () => void pull(true));
+      window.addEventListener('hashchange', () => {
+        const shared = sharedSession();
+        if (shared) activate(shared);
+      });
 
       const initial = loadSession();
       if (initial) activate(initial);
